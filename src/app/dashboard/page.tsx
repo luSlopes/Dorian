@@ -41,6 +41,8 @@ export default function DashboardPage() {
   const [newSchoolName, setNewSchoolName] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [schoolToDelete, setSchoolToDelete] = useState<SchoolSummary | null>(null);
+  const [deletingSchool, setDeletingSchool] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -80,15 +82,22 @@ export default function DashboardPage() {
 
   const schools = useMemo<SchoolSummary[]>(() => {
     return schoolsData
-      .map((school) => ({
-        id: school.id,
-        name: school.nome,
-        children: children.filter((child) => child.escola === school.nome)
-          .length,
-        records: photographs.filter(
+      .map((school) => {
+        const schoolPhotographs = photographs.filter(
           (photograph) => photograph.idEscola === school.id,
-        ).length,
-      }))
+        );
+        const registeredChildren = new Set(
+          schoolPhotographs.map((photograph) => photograph.idCrianca),
+        );
+
+        return {
+          id: school.id,
+          name: school.nome,
+          children: children.filter((child) => registeredChildren.has(child.id))
+            .length,
+          records: schoolPhotographs.length,
+        };
+      })
       .sort((left, right) => left.name.localeCompare(right.name, "pt-BR"));
   }, [children, photographs, schoolsData]);
 
@@ -122,6 +131,33 @@ export default function DashboardPage() {
       );
     } finally {
       setCreating(false);
+    }
+  }
+
+  async function deleteSchool() {
+    if (!schoolToDelete) return;
+    setDeletingSchool(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/escolas/${schoolToDelete.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Não foi possível excluir a escola.");
+      setSchoolsData((current) =>
+        current.filter((school) => school.id !== schoolToDelete.id),
+      );
+      setPhotographs((current) =>
+        current.filter((photograph) => photograph.idEscola !== schoolToDelete.id),
+      );
+      setSchoolToDelete(null);
+    } catch (deleteError) {
+      setError(
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Não foi possível excluir a escola.",
+      );
+    } finally {
+      setDeletingSchool(false);
     }
   }
 
@@ -167,34 +203,49 @@ export default function DashboardPage() {
         </div>
 
         {showCreate && (
-          <Card className="create-school-card">
-            <form className="create-school-form" onSubmit={createSchool}>
-              <div>
-                <label className="field-label" htmlFor="school-name">
-                  Nome da escola
+          <div className="modal-backdrop" role="presentation">
+            <section
+              className="confirmation-modal create-school-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="create-school-title"
+            >
+              <button
+                type="button"
+                className="modal-close-button"
+                aria-label="Fechar"
+                onClick={() => setShowCreate(false)}
+              >
+                <Icon name="x" size={18} />
+              </button>
+              <h2 id="create-school-title">Nova escola</h2>
+              <form className="create-school-form" onSubmit={createSchool}>
+                <label className="field" htmlFor="school-name">
+                  <span className="field-label">Nome da escola</span>
+                  <Input
+                    id="school-name"
+                    value={newSchoolName}
+                    onChange={(event) => setNewSchoolName(event.target.value)}
+                    placeholder="Ex.: Escola Primavera"
+                    autoFocus
+                    required
+                  />
                 </label>
-                <Input
-                  id="school-name"
-                  value={newSchoolName}
-                  onChange={(event) => setNewSchoolName(event.target.value)}
-                  placeholder="Ex.: Escola Primavera"
-                  autoFocus
-                />
-              </div>
-              <div className="create-school-actions">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setShowCreate(false)}
-                >
-                  Cancelar
-                </Button>
-                <Button type="submit" disabled={creating}>
-                  {creating ? "Criando..." : "Criar escola"}
-                </Button>
-              </div>
-            </form>
-          </Card>
+                <div className="create-school-actions">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setShowCreate(false)}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={creating}>
+                    {creating ? "Criando..." : "Criar escola"}
+                  </Button>
+                </div>
+              </form>
+            </section>
+          </div>
         )}
 
         {error && (
@@ -207,7 +258,7 @@ export default function DashboardPage() {
             <p>Carregando escolas...</p>
           </Card>
         ) : schools.length === 0 ? (
-          <Card className="empty-state">
+          <Card className="empty-state empty-schools-state">
             <div className="empty-icon">
               <Icon name="school" size={22} />
             </div>
@@ -223,36 +274,89 @@ export default function DashboardPage() {
             ) : (
               <div className="school-grid">
                 {filteredSchools.map((school) => (
-                  <Link
+                  <div
                     key={school.id}
-                    href={`/dashboard/schools/${school.id}`}
                     className="ui-card school-card"
                   >
-                    <div className="school-card-top">
-                      <div className="school-icon">
-                        <Icon name="school" size={20} />
+                    <Link
+                      href={`/dashboard/schools/${school.id}`}
+                      className="school-card-link"
+                    >
+                      <div className="school-card-top">
+                        <div className="school-icon">
+                          <Icon name="school" size={20} />
+                        </div>
+                        <Icon name="arrow" size={17} />
                       </div>
-                      <Icon name="arrow" size={17} />
-                    </div>
-                    <h2 className="card-title">{school.name}</h2>
-                    <p className="card-description">
-                      Registros escolares ativos
-                    </p>
-                    <div className="school-card-footer">
-                      <span>
-                        {school.children}{" "}
-                        {school.children === 1 ? "criança" : "crianças"}
-                      </span>
-                      <span>
-                        {school.records}{" "}
-                        {school.records === 1 ? "registro" : "registros"}
-                      </span>
-                    </div>
-                  </Link>
+                      <h2 className="card-title">{school.name}</h2>
+                      <p className="card-description">
+                        Registros escolares ativos
+                      </p>
+                      <div className="school-card-footer">
+                        <span>
+                          {school.children}{" "}
+                          {school.children === 1 ? "criança" : "crianças"}
+                        </span>
+                      </div>
+                    </Link>
+                    <Button
+                      type="button"
+                      size="icon"
+                      className="school-delete-button"
+                      aria-label={`Excluir escola ${school.name}`}
+                      title="Excluir escola"
+                      onClick={() => setSchoolToDelete(school)}
+                    >
+                      <Icon name="trash" size={16} />
+                    </Button>
+                  </div>
                 ))}
               </div>
             )}
           </>
+        )}
+
+        {schoolToDelete && (
+          <div className="modal-backdrop" role="presentation">
+            <section
+              className="confirmation-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-school-title"
+            >
+              <button
+                type="button"
+                className="modal-close-button"
+                aria-label="Fechar"
+                onClick={() => setSchoolToDelete(null)}
+              >
+                <Icon name="x" size={18} />
+              </button>
+              <h2 id="delete-school-title">Excluir escola?</h2>
+              <p>
+                A escola <strong>{schoolToDelete.name}</strong> e todos os seus
+                registros serão excluídos permanentemente.
+              </p>
+              <div className="confirmation-modal-actions">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setSchoolToDelete(null)}
+                  disabled={deletingSchool}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={deleteSchool}
+                  disabled={deletingSchool}
+                >
+                  {deletingSchool ? "Excluindo..." : "Excluir escola"}
+                </Button>
+              </div>
+            </section>
+          </div>
         )}
       </main>
     </AuthenticatedShell>

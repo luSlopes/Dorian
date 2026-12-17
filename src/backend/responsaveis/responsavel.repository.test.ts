@@ -21,19 +21,25 @@ function createMockResponsavelModel(initial: Responsavel[] = []) {
       store.set(created.id, created);
       return created;
     },
-    where({ id }: { id: string }) {
+    where(filter: { id?: string; nomeCompleto?: string; telefone?: string }) {
+      const existing = filter.id
+        ? store.get(filter.id) ?? null
+        : Array.from(store.values()).find(
+            (item) => item.nomeCompleto === filter.nomeCompleto && item.telefone === filter.telefone,
+          ) ?? null;
       return {
+        async first() {
+          return existing;
+        },
         async update(data: { nomeCompleto?: string; telefone?: string }) {
-          const existing = store.get(id);
-          if (!existing) return null;
+          if (!filter.id || !existing) return null;
           const updated: Responsavel = { ...existing, ...data };
-          store.set(id, updated);
+          store.set(filter.id, updated);
           return updated;
         },
         async delete() {
-          const existing = store.get(id);
-          if (!existing) return null;
-          store.delete(id);
+          if (!filter.id || !existing) return null;
+          store.delete(filter.id);
           return existing;
         },
       };
@@ -55,6 +61,10 @@ describe('PrismaResponsavelRepository', () => {
       nomeCompleto: 'Maria Silva',
       telefone: '11999999999',
     });
+    expect(await repo.create({
+      nomeCompleto: 'Maria Silva',
+      telefone: '11999999999',
+    })).toEqual(created);
 
     const all = await repo.findAll();
     expect(all).toHaveLength(1);

@@ -142,21 +142,24 @@ button:disabled {
   gap: 24px;
   margin-bottom: 32px;
 }
-.create-school-card {
-  margin: -12px 0 24px;
-  padding: 20px;
+.back-home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
 }
+.back-home-button:hover { color: var(--primary-600); }
 .create-school-form {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
   gap: 20px;
-}
-.create-school-form > div:first-child {
-  flex: 1;
+  margin-top: 20px;
 }
 .create-school-actions {
   display: flex;
+  justify-content: flex-end;
   gap: 8px;
 }
 .field-label {
@@ -529,14 +532,18 @@ button:disabled {
   gap: 16px;
 }
 .school-card {
-  display: block;
+  position: relative;
   padding: 20px;
   color: inherit;
-  text-decoration: none;
   transition:
     border-color 0.16s,
     transform 0.16s,
     box-shadow 0.16s;
+}
+.school-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 .school-card:hover {
   border-color: #cec9ff;
@@ -569,9 +576,26 @@ button:disabled {
   color: var(--text-secondary);
   font-size: 12px;
 }
+.school-delete-button {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.school-delete-button:hover:not(:disabled) {
+  color: #ffffff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
 .empty-state {
   padding: 56px 24px;
   text-align: center;
+}
+.empty-schools-state {
+  background: transparent;
+  border-color: transparent;
 }
 .empty-icon {
   display: grid;
@@ -619,6 +643,9 @@ button:disabled {
   background: var(--primary-500);
   border-radius: 2px;
 }
+.stat-card-pending .stat-accent { background: var(--warning); }
+.stat-card-paid .stat-accent { background: var(--info); }
+.stat-card-completed .stat-accent { background: var(--success); }
 .table-card {
   overflow: hidden;
 }
@@ -731,15 +758,47 @@ button:disabled {
   border-color: var(--primary-500);
   background: var(--primary-50);
 }
-.payment-option {
+.payment-switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: 13px;
+  cursor: pointer;
 }
-.payment-option input {
-  accent-color: var(--primary-600);
+.payment-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.payment-switch-track {
+  display: inline-flex;
+  align-items: center;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.payment-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(32, 33, 39, .2);
+  transform: translateX(0);
+  transition: transform .2s ease;
+}
+.payment-switch-on { color: var(--text-primary); }
+.payment-switch > span:last-child { color: var(--text-primary); }
+.payment-switch-on .payment-switch-track { background: var(--primary-600); }
+.payment-switch-on .payment-switch-thumb { transform: translateX(18px); }
+.payment-switch input:focus-visible + .payment-switch-track {
+  outline: 3px solid var(--primary-100);
+  outline-offset: 2px;
 }
 .filter-bar {
   display: flex;

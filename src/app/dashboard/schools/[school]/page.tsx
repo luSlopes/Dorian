@@ -23,19 +23,28 @@ interface Child {
   nome: string;
   escola: string;
   turma: string;
+  ano: string;
 }
 
 interface Photograph {
   id: string;
   idCrianca: string;
+  idResponsavel: string;
   idEscola: string;
   kit: "1" | "2" | "3";
   pago: boolean;
   concluido: boolean;
 }
 
+interface Responsible {
+  id: string;
+  nomeCompleto: string;
+  telefone: string;
+}
+
 interface RecordRow extends Photograph {
   crianca: Child;
+  responsavel: Responsible | undefined;
 }
 
 type Filter = "all" | "pending" | "paid" | "completed";
@@ -73,8 +82,10 @@ export default function SchoolDashboardPage({
   params: Promise<{ school: string }>;
 }) {
   const [schoolId, setSchoolId] = useState("");
+  const [refreshToken, setRefreshToken] = useState(0);
   const [schoolName, setSchoolName] = useState("Escola");
   const [children, setChildren] = useState<Child[]>([]);
+  const [responsaveis, setResponsaveis] = useState<Responsible[]>([]);
   const [photographs, setPhotographs] = useState<Photograph[]>([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -100,7 +111,9 @@ export default function SchoolDashboardPage({
   const [kit, setKit] = useState<Kit>("1");
   const [pago, setPago] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState<RecordRow | null>(null);
-  const phoneError = responsavelForm.telefone.length > 0 && !isBrazilianPhone(responsavelForm.telefone);
+  const phoneError =
+    responsavelForm.telefone.length > 0 &&
+    !isBrazilianPhone(responsavelForm.telefone);
 
   useEffect(() => {
     params.then(({ school }) => setSchoolId(school));
@@ -111,46 +124,72 @@ export default function SchoolDashboardPage({
     Promise.all([
       fetch(`/api/escolas/${schoolId}`),
       fetch("/api/criancas"),
+      fetch("/api/responsaveis"),
       fetch(`/api/escolas/${schoolId}/fotografias`),
     ])
-      .then(async ([schoolResponse, childrenResponse, photographsResponse]) => {
-        if (
-          !schoolResponse.ok ||
-          !childrenResponse.ok ||
-          !photographsResponse.ok
-        )
-          throw new Error("Não foi possível carregar os registros.");
-        return Promise.all([
-          schoolResponse.json(),
-          childrenResponse.json(),
-          photographsResponse.json(),
-        ]) as Promise<[{ nome: string }, Child[], Photograph[]]>;
-      })
-      .then(([loadedSchool, loadedChildren, loadedPhotographs]) => {
-        setSchoolName(loadedSchool.nome);
-        setChildren(loadedChildren);
-        setPhotographs(
-          loadedPhotographs.map((photograph) => ({
-            ...photograph,
-            concluido: photograph.concluido ?? false,
-          })),
-        );
-      })
+      .then(
+        async ([
+          schoolResponse,
+          childrenResponse,
+          responsaveisResponse,
+          photographsResponse,
+        ]) => {
+          if (
+            !schoolResponse.ok ||
+            !childrenResponse.ok ||
+            !responsaveisResponse.ok ||
+            !photographsResponse.ok
+          )
+            throw new Error("Não foi possível carregar os registros.");
+          return Promise.all([
+            schoolResponse.json(),
+            childrenResponse.json(),
+            responsaveisResponse.json(),
+            photographsResponse.json(),
+          ]) as Promise<
+            [{ nome: string }, Child[], Responsible[], Photograph[]]
+          >;
+        },
+      )
+      .then(
+        ([
+          loadedSchool,
+          loadedChildren,
+          loadedResponsaveis,
+          loadedPhotographs,
+        ]) => {
+          setSchoolName(loadedSchool.nome);
+          setChildren(loadedChildren);
+          setResponsaveis(loadedResponsaveis);
+          setPhotographs(
+            loadedPhotographs.map((photograph) => ({
+              ...photograph,
+              concluido: photograph.concluido ?? false,
+            })),
+          );
+        },
+      )
       .catch(() =>
         setError("Não foi possível carregar os registros. Tente novamente."),
       )
       .finally(() => setLoading(false));
-  }, [schoolId]);
+  }, [refreshToken, schoolId]);
 
   const rows = useMemo<RecordRow[]>(() => {
     const childrenById = new Map(children.map((child) => [child.id, child]));
+    const responsaveisById = new Map(
+      responsaveis.map((responsavel) => [responsavel.id, responsavel]),
+    );
     return photographs
       .map((photograph) => ({
         ...photograph,
         crianca: childrenById.get(photograph.idCrianca),
+        responsavel: responsaveisById.get(photograph.idResponsavel),
       }))
-      .filter((row): row is RecordRow => Boolean(row.crianca));
-  }, [children, photographs]);
+      .filter(
+        (row): row is RecordRow & { crianca: Child } => Boolean(row.crianca),
+      );
+  }, [children, photographs, responsaveis]);
 
   const visibleRows = rows.filter((row) => {
     const matchesSearch =
@@ -292,7 +331,7 @@ export default function SchoolDashboardPage({
         body: JSON.stringify({
           nome: criancaForm.nome,
           turma: criancaForm.turma,
-          ano: Number(criancaForm.ano),
+          ano: criancaForm.ano,
           idResponsavel: responsavelId,
           escola: schoolName,
         }),
@@ -340,6 +379,7 @@ export default function SchoolDashboardPage({
         { ...photograph, concluido: photograph.concluido ?? false },
       ]);
       closeInsertForm();
+      setRefreshToken((current) => current + 1);
       setToast("Fotografia inserida com sucesso.");
       window.setTimeout(() => setToast(""), 3200);
     } catch (submitError) {
@@ -372,34 +412,25 @@ export default function SchoolDashboardPage({
         </div>
 
         <div className="stats-grid">
-          <Card className="stat-card">
+          <Card className="stat-card stat-card-total">
             <span className="stat-label">Total de registros</span>
             <div className="stat-value">{stats.total}</div>
             <div className="stat-accent" />
           </Card>
-          <Card className="stat-card">
+          <Card className="stat-card stat-card-pending">
             <span className="stat-label">Pagamentos pendentes</span>
             <div className="stat-value">{stats.pending}</div>
-            <div
-              className="stat-accent"
-              style={{ background: "var(--warning)" }}
-            />
+            <div className="stat-accent" />
           </Card>
-          <Card className="stat-card">
+          <Card className="stat-card stat-card-paid">
             <span className="stat-label">Pagamentos confirmados</span>
             <div className="stat-value">{stats.paid}</div>
-            <div
-              className="stat-accent"
-              style={{ background: "var(--success)" }}
-            />
+            <div className="stat-accent" />
           </Card>
-          <Card className="stat-card">
+          <Card className="stat-card stat-card-completed">
             <span className="stat-label">Trabalhos concluídos</span>
             <div className="stat-value">{stats.completed}</div>
-            <div
-              className="stat-accent"
-              style={{ background: "var(--info)" }}
-            />
+            <div className="stat-accent" />
           </Card>
         </div>
 
@@ -492,24 +523,26 @@ export default function SchoolDashboardPage({
                       </label>
                       <label className="field">
                         <span className="field-label">Telefone</span>
-                      <Input
-                        value={responsavelForm.telefone}
-                        onChange={(event) =>
-                          setResponsavelForm((current) => ({
-                            ...current,
-                            telefone: formatBrazilianPhone(event.target.value),
-                          }))
-                        }
-                        placeholder="(11) 99999-9999"
-                        inputMode="tel"
-                        aria-invalid={phoneError}
-                        required
-                      />
-                      {phoneError && (
-                        <span className="field-error" role="alert">
-                          Informe um telefone brasileiro válido.
-                        </span>
-                      )}
+                        <Input
+                          value={responsavelForm.telefone}
+                          onChange={(event) =>
+                            setResponsavelForm((current) => ({
+                              ...current,
+                              telefone: formatBrazilianPhone(
+                                event.target.value,
+                              ),
+                            }))
+                          }
+                          placeholder="(11) 99999-9999"
+                          inputMode="tel"
+                          aria-invalid={phoneError}
+                          required
+                        />
+                        {phoneError && (
+                          <span className="field-error" role="alert">
+                            Informe um telefone brasileiro válido.
+                          </span>
+                        )}
                       </label>
                     </div>
                     <div className="insert-photo-actions">
@@ -520,7 +553,10 @@ export default function SchoolDashboardPage({
                       >
                         Cancelar
                       </Button>
-                    <Button type="submit" disabled={insertLoading || phoneError}>
+                      <Button
+                        type="submit"
+                        disabled={insertLoading || phoneError}
+                      >
                         {insertLoading ? "Salvando..." : "Continuar"}
                       </Button>
                     </div>
@@ -559,8 +595,8 @@ export default function SchoolDashboardPage({
                       <label className="field">
                         <span className="field-label">Ano</span>
                         <Input
-                          type="number"
-                          min="1"
+                          type="text"
+                          maxLength={255}
                           value={criancaForm.ano}
                           onChange={(event) =>
                             setCriancaForm((current) => ({
@@ -624,12 +660,17 @@ export default function SchoolDashboardPage({
                         ))}
                       </div>
                     </fieldset>
-                    <label className="payment-option">
+                    <label
+                      className={`payment-switch${pago ? " payment-switch-on" : ""}`}
+                    >
                       <input
                         type="checkbox"
                         checked={pago}
                         onChange={(event) => setPago(event.target.checked)}
                       />
+                      <span className="payment-switch-track" aria-hidden="true">
+                        <span className="payment-switch-thumb" />
+                      </span>
                       <span>Pagamento recebido</span>
                     </label>
                     <div className="insert-photo-actions">
@@ -685,6 +726,8 @@ export default function SchoolDashboardPage({
                 <TableHead>
                   <TableRow>
                     <TableHeader>Nome</TableHeader>
+                    <TableHeader>Responsável</TableHeader>
+                    <TableHeader>Telefone</TableHeader>
                     <TableHeader>Kit</TableHeader>
                     <TableHeader>Pagamento</TableHeader>
                     <TableHeader>Trabalho</TableHeader>
@@ -697,8 +740,14 @@ export default function SchoolDashboardPage({
                       <TableCell>
                         <div className="record-name">{row.crianca.nome}</div>
                         <div className="record-meta">
-                          Turma {row.crianca.turma}
+                          {row.crianca.turma}-{row.crianca.ano}
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        {row.responsavel?.nomeCompleto ?? "Não informado"}
+                      </TableCell>
+                      <TableCell>
+                        {row.responsavel?.telefone ?? "Não informado"}
                       </TableCell>
                       <TableCell>
                         <Badge variant="info">Kit {row.kit}</Badge>

@@ -13,6 +13,12 @@ export type ResponsavelRepository = CrudRepository<
   UpdateResponsavelInput
 >;
 
+type ResponsavelLookupModel = {
+  where(where: { nomeCompleto: string; telefone: string }): {
+    first(): PromiseLike<Responsavel | null>;
+  };
+};
+
 export class PrismaResponsavelRepository extends PrismaCrudRepository<
   Responsavel,
   CreateResponsavelInput,
@@ -20,6 +26,22 @@ export class PrismaResponsavelRepository extends PrismaCrudRepository<
 > {
   constructor(model = db.orm.public.Responsavel) {
     super(model);
+  }
+
+  async findByNomeCompletoAndTelefone(
+    nomeCompleto: string,
+    telefone: string,
+  ): Promise<Responsavel | null> {
+    const lookupModel = this.model as unknown as ResponsavelLookupModel;
+    return await lookupModel.where({ nomeCompleto, telefone }).first();
+  }
+
+  override async create(data: CreateResponsavelInput): Promise<Responsavel> {
+    const existing = await this.findByNomeCompletoAndTelefone(
+      data.nomeCompleto,
+      data.telefone,
+    );
+    return existing ?? (await super.create(data));
   }
 }
 

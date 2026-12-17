@@ -1,0 +1,59 @@
+[
+  {
+    "id": "alterType.crianca.ano",
+    "label": "Alter type of \"crianca\".\"ano\" to character varying(255)",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ano",
+        "table": "crianca"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ano\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "crianca",
+          "ano"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ano\" on \"crianca\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"ano\" to character varying(255)",
+        "sql": "ALTER TABLE \"public\".\"crianca\" ALTER COLUMN \"ano\" TYPE character varying(255) USING \"ano\"::character varying(255)",
+        "meta": {
+          "convertedColumn": {
+            "table": "crianca",
+            "column": "ano",
+            "by": "conversion"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ano\" has type \"character varying(255)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "crianca",
+          "ano",
+          "character varying(255)"
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  }
+]

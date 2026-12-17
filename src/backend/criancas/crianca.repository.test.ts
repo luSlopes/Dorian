@@ -17,19 +17,25 @@ function createMockCriancaModel() {
       store.set(created.id, created);
       return created;
     },
-    where({ id }: { id: string }) {
+    where(filter: { id?: string; nome?: string; idResponsavel?: string; escola?: string }) {
+      const existing = filter.id
+        ? store.get(filter.id) ?? null
+        : Array.from(store.values()).find(
+            (item) => item.nome === filter.nome && item.idResponsavel === filter.idResponsavel && item.escola === filter.escola,
+          ) ?? null;
       return {
+        async first() {
+          return existing;
+        },
         async update(data: UpdateCriancaInput) {
-          const existing = store.get(id);
-          if (!existing) return null;
+          if (!filter.id || !existing) return null;
           const updated: Crianca = { ...existing, ...data };
-          store.set(id, updated);
+          store.set(filter.id, updated);
           return updated;
         },
         async delete() {
-          const existing = store.get(id);
-          if (!existing) return null;
-          store.delete(id);
+          if (!filter.id || !existing) return null;
+          store.delete(filter.id);
           return existing;
         },
       };
@@ -46,7 +52,7 @@ describe('PrismaCriancaRepository', () => {
       idResponsavel: 'resp-1',
       escola: 'Escola Central',
       turma: '3A',
-      ano: 2026,
+      ano: '2026',
     });
     expect(created).toEqual({
       id: 'uuid-1',
@@ -54,8 +60,15 @@ describe('PrismaCriancaRepository', () => {
       idResponsavel: 'resp-1',
       escola: 'Escola Central',
       turma: '3A',
-      ano: 2026,
+      ano: '2026',
     });
+    expect(await repo.create({
+      nome: 'João Silva',
+      idResponsavel: 'resp-1',
+      escola: 'Escola Central',
+      turma: '4A',
+      ano: '2027',
+    })).toEqual(created);
 
     expect(await repo.findAll()).toEqual([created]);
     expect(await repo.findById('uuid-1')).toEqual(created);

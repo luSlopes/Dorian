@@ -32,7 +32,7 @@ model Crianca {
   responsavel   Responsavel                           @relation(fields: [idResponsavel], references: [id], onDelete: Restrict, onUpdate: Cascade)
   escola        String(storage: varchar, length: 255)
   turma         String(storage: varchar, length: 255)
-  ano           Int
+  ano           String(storage: varchar, length: 255)
   fotografia    Fotografia?
 
   @@index([idResponsavel])

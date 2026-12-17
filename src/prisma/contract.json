@@ -53,8 +53,11 @@
               "ano": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 255
+                  }
                 }
               },
               "escola": {
@@ -497,9 +500,12 @@
             "crianca": {
               "columns": {
                 "ano": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 255
+                  }
                 },
                 "escola": {
                   "codecId": "sql/varchar@1",
@@ -854,7 +860,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ca433d41533fa0392bb7c207b3bba442b7ca9edbaffd36c8ca7f0ffc2ebaa8c9"
+    "storageHash": "d4e5a84aed2791e5cc944efed697ee2874aebb1796da2073fdc1e7049bde1a33"
   },
   "execution": {
     "executionHash": "5212a3ab07636dc05fa2df9597ded57267da46302bddb9056500cb5284c92e08",

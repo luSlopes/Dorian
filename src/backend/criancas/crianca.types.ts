@@ -6,7 +6,7 @@ export const criancaSchema = z.object({
   idResponsavel: z.uuid(),
   escola: z.string().trim().min(1).max(255),
   turma: z.string().trim().min(1).max(255),
-  ano: z.number().int(),
+  ano: z.string().trim().min(1).max(255),
 });
 
 export const createCriancaSchema = criancaSchema.omit({ id: true });

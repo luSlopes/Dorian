@@ -51,7 +51,11 @@ describe('Prisma data contract', () => {
       kind: 'scalar',
       typeParams: { length: 255 },
     });
-    expect(models.Crianca.fields.ano.type.codecId).toBe('pg/int4@1');
+    expect(models.Crianca.fields.ano.type).toEqual({
+      codecId: 'sql/varchar@1',
+      kind: 'scalar',
+      typeParams: { length: 255 },
+    });
     expect(models.Crianca.relations.responsavel.to.model).toBe('Responsavel');
     expect(tables.crianca.primaryKey.columns).toEqual(['id']);
   });
