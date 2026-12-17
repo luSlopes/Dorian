@@ -1007,3 +1007,257 @@ button:disabled {
     padding: 0 14px;
   }
 }
+
+/* Large desktop displays, including 4K and 5K iMac viewports. */
+@media (min-width: 1440px) {
+  .app-header {
+    height: 80px;
+    padding: 0 56px;
+  }
+
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .user-name {
+    max-width: 260px;
+    font-size: 16px;
+  }
+
+  .page-container {
+    width: min(calc(100% - 112px), 2200px);
+    padding: 48px 0 80px;
+  }
+
+  .page-heading {
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+
+  .page-title {
+    font-size: 36px;
+  }
+
+  .dashboard-greeting {
+    font-size: 40px;
+  }
+
+  .page-subtitle {
+    font-size: 17px;
+  }
+
+  .toolbar {
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .search-field {
+    max-width: 520px;
+  }
+
+  .search-field .ui-input,
+  .ui-input {
+    height: 50px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+
+  .search-field .ui-input {
+    padding-left: 48px;
+  }
+
+  .search-icon {
+    top: 16px;
+    left: 16px;
+  }
+
+  .school-toolbar-actions {
+    --school-action-width: 176px;
+    gap: 8px;
+  }
+
+  .school-toolbar-actions .muted {
+    font-size: 14px;
+  }
+
+  .ui-button {
+    min-height: 50px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .ui-button-sm {
+    min-height: 42px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+
+  .ui-button-icon {
+    width: 50px;
+    padding: 0;
+  }
+
+  .school-grid {
+    gap: 24px;
+  }
+
+  .school-card {
+    min-height: 280px;
+    padding: 30px;
+    border-radius: 16px;
+  }
+
+  .school-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+
+  .school-card .card-title {
+    margin-top: 28px;
+    font-size: 22px;
+  }
+
+  .school-card .card-description,
+  .school-card-footer {
+    font-size: 15px;
+  }
+
+  .school-card-footer {
+    margin-top: 36px;
+  }
+
+  .stats-grid {
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    padding: 26px 28px;
+    border-radius: 16px;
+  }
+
+  .stat-label {
+    font-size: 15px;
+  }
+
+  .stat-value {
+    margin-top: 12px;
+    font-size: 34px;
+  }
+
+  .table-card-header {
+    padding: 28px;
+  }
+
+  .table-card-header h2,
+  .card-title {
+    font-size: 20px;
+  }
+
+  .card-description {
+    font-size: 15px;
+  }
+
+  .filter-bar {
+    padding: 14px 28px;
+  }
+
+  .ui-table-header {
+    height: 56px;
+    padding: 0 28px;
+    font-size: 13px;
+  }
+
+  .ui-table-cell {
+    height: 80px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+
+  .record-id,
+  .record-meta,
+  .loading-text {
+    font-size: 14px;
+  }
+
+  .login-panel {
+    padding: clamp(48px, 4vw, 96px);
+  }
+
+  .login-wrap {
+    width: min(100%, clamp(480px, 25vw, 680px));
+  }
+
+  .login-card {
+    padding: 44px;
+    border-radius: 16px;
+  }
+
+  .login-title {
+    font-size: 32px;
+  }
+
+  .login-description {
+    margin: 12px 0 32px;
+    font-size: 17px;
+  }
+
+  .login-form {
+    gap: 22px;
+  }
+
+  .login-submit {
+    margin-top: 8px;
+  }
+
+  .field-label {
+    font-size: 15px;
+  }
+
+  .alert {
+    padding: 14px 16px;
+    font-size: 15px;
+  }
+
+  .insert-photo-panel {
+    width: min(100%, 680px);
+    padding: 30px;
+    border-radius: 16px;
+  }
+
+  .confirmation-modal {
+    width: min(100%, 560px);
+    padding: 32px;
+    border-radius: 16px;
+  }
+}
+
+@media (min-width: 3600px) {
+  .page-container {
+    width: min(calc(100% - 160px), 3200px);
+  }
+
+  .login-panel {
+    padding-inline: 160px;
+  }
+
+  .login-wrap {
+    width: min(100%, 680px);
+  }
+
+  .login-card {
+    padding: 56px;
+  }
+
+  .login-title {
+    font-size: 40px;
+  }
+
+  .login-description {
+    font-size: 20px;
+  }
+}

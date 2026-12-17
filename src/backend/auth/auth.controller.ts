@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { InvalidBodyError, handleControllerError, parseJsonBody } from '../shared/http';
+import {
+  InvalidBodyError,
+  InvalidJsonBodyError,
+  handleControllerError,
+  parseJsonBody,
+} from '../shared/http';
 import { userService } from '../users';
 import { createUserSchema, loginUserSchema } from '../users/user.types';
 import { authenticateUser, TOKEN_MAX_AGE_SECONDS, verifyAuthToken } from './auth.service';
@@ -49,6 +54,10 @@ export const authController = {
       });
       return response;
     } catch (error) {
+      if (error instanceof InvalidBodyError || error instanceof InvalidJsonBodyError) {
+        return NextResponse.json({ error: 'Credenciais inválidas.' }, { status: 401 });
+      }
+
       return handleControllerError(error);
     }
   },
