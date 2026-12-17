@@ -1,0 +1,563 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.crianca",
+    "label": "Create table \"crianca\"",
+    "summary": "Creates table \"crianca\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "crianca"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"crianca\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"crianca\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"crianca\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"crianca\"",
+        "sql": "CREATE TABLE \"public\".\"crianca\" (\n  \"ano\" int4 NOT NULL,\n  \"escola\" character varying(255) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"id_responsavel\" uuid NOT NULL,\n  \"nome\" character varying(255) NOT NULL,\n  \"turma\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"crianca\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"crianca\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"crianca\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.fotografia",
+    "label": "Create table \"fotografia\"",
+    "summary": "Creates table \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"fotografia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"fotografia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"fotografia\"",
+        "sql": "CREATE TABLE \"public\".\"fotografia\" (\n  \"id\" uuid NOT NULL,\n  \"id_crianca\" uuid NOT NULL,\n  \"id_responsavel\" uuid NOT NULL,\n  \"kit\" text NOT NULL,\n  \"pago\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"fotografia_kit_check_b4ca0b7f\" CHECK (\"kit\" IN ('1', '2', '3'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"fotografia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"fotografia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.responsavel",
+    "label": "Create table \"responsavel\"",
+    "summary": "Creates table \"responsavel\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "responsavel"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"responsavel\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"responsavel\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"responsavel\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"responsavel\"",
+        "sql": "CREATE TABLE \"public\".\"responsavel\" (\n  \"id\" uuid NOT NULL,\n  \"nome_completo\" character varying(255) NOT NULL,\n  \"telefone\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"responsavel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"responsavel\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"responsavel\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.user",
+    "label": "Create table \"user\"",
+    "summary": "Creates table \"user\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"user\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"user\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"user\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"user\"",
+        "sql": "CREATE TABLE \"public\".\"user\" (\n  \"id\" uuid NOT NULL,\n  \"nome\" character varying(255) NOT NULL,\n  \"senha\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"user\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"user\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"user\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.user.user_nome_key",
+    "label": "Add unique constraint on \"user\" (nome)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "user_nome_key",
+        "table": "user"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"user_nome_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "user_nome_key",
+          "public",
+          "\"public\".\"user\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"user_nome_key\" on \"user\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"user_nome_key\"",
+        "sql": "ALTER TABLE \"public\".\"user\" ADD CONSTRAINT \"user_nome_key\" UNIQUE (\"nome\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"user_nome_key\" exists on (nome)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "user_nome_key",
+          "public",
+          "\"public\".\"user\"",
+          "u",
+          "[\"nome\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.crianca.crianca_id_responsavel_idx_58fa9b2e",
+    "label": "Create index \"crianca_id_responsavel_idx_58fa9b2e\" on \"crianca\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "crianca_id_responsavel_idx_58fa9b2e",
+        "table": "crianca"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crianca_id_responsavel_idx_58fa9b2e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"crianca_id_responsavel_idx_58fa9b2e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crianca_id_responsavel_idx_58fa9b2e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crianca_id_responsavel_idx_58fa9b2e\"",
+        "sql": "CREATE INDEX \"crianca_id_responsavel_idx_58fa9b2e\" ON \"public\".\"crianca\" (\"id_responsavel\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crianca_id_responsavel_idx_58fa9b2e\" exists on \"crianca\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"crianca_id_responsavel_idx_58fa9b2e\"",
+          "i",
+          "I",
+          "\"public\".\"crianca\"",
+          "btree",
+          "[\"id_responsavel\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.fotografia.fotografia_id_crianca_idx_d4fe57d4",
+    "label": "Create index \"fotografia_id_crianca_idx_d4fe57d4\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "fotografia_id_crianca_idx_d4fe57d4",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"fotografia_id_crianca_idx_d4fe57d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_crianca_idx_d4fe57d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"fotografia_id_crianca_idx_d4fe57d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"fotografia_id_crianca_idx_d4fe57d4\"",
+        "sql": "CREATE INDEX \"fotografia_id_crianca_idx_d4fe57d4\" ON \"public\".\"fotografia\" (\"id_crianca\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"fotografia_id_crianca_idx_d4fe57d4\" exists on \"fotografia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_crianca_idx_d4fe57d4\"",
+          "i",
+          "I",
+          "\"public\".\"fotografia\"",
+          "btree",
+          "[\"id_crianca\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.fotografia.fotografia_id_responsavel_idx_58fa9b2e",
+    "label": "Create index \"fotografia_id_responsavel_idx_58fa9b2e\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "fotografia_id_responsavel_idx_58fa9b2e",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"fotografia_id_responsavel_idx_58fa9b2e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_responsavel_idx_58fa9b2e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"fotografia_id_responsavel_idx_58fa9b2e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"fotografia_id_responsavel_idx_58fa9b2e\"",
+        "sql": "CREATE INDEX \"fotografia_id_responsavel_idx_58fa9b2e\" ON \"public\".\"fotografia\" (\"id_responsavel\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"fotografia_id_responsavel_idx_58fa9b2e\" exists on \"fotografia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_responsavel_idx_58fa9b2e\"",
+          "i",
+          "I",
+          "\"public\".\"fotografia\"",
+          "btree",
+          "[\"id_responsavel\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.crianca.crianca_id_responsavel_fkey",
+    "label": "Add foreign key \"crianca_id_responsavel_fkey\" on \"crianca\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "crianca_id_responsavel_fkey",
+        "table": "crianca"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"crianca_id_responsavel_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "crianca_id_responsavel_fkey",
+          "public",
+          "\"public\".\"crianca\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"crianca_id_responsavel_fkey\" on \"crianca\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"crianca_id_responsavel_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"crianca\"\nADD CONSTRAINT \"crianca_id_responsavel_fkey\"\nFOREIGN KEY (\"id_responsavel\")\nREFERENCES \"public\".\"responsavel\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"crianca_id_responsavel_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "crianca_id_responsavel_fkey",
+          "public",
+          "\"public\".\"crianca\"",
+          "f",
+          "[\"id_responsavel\"]",
+          "\"public\".\"responsavel\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.fotografia.fotografia_id_crianca_fkey",
+    "label": "Add foreign key \"fotografia_id_crianca_fkey\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fotografia_id_crianca_fkey",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fotografia_id_crianca_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fotografia_id_crianca_fkey",
+          "public",
+          "\"public\".\"fotografia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fotografia_id_crianca_fkey\" on \"fotografia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fotografia_id_crianca_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"fotografia\"\nADD CONSTRAINT \"fotografia_id_crianca_fkey\"\nFOREIGN KEY (\"id_crianca\")\nREFERENCES \"public\".\"crianca\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fotografia_id_crianca_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fotografia_id_crianca_fkey",
+          "public",
+          "\"public\".\"fotografia\"",
+          "f",
+          "[\"id_crianca\"]",
+          "\"public\".\"crianca\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.fotografia.fotografia_id_responsavel_fkey",
+    "label": "Add foreign key \"fotografia_id_responsavel_fkey\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fotografia_id_responsavel_fkey",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fotografia_id_responsavel_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fotografia_id_responsavel_fkey",
+          "public",
+          "\"public\".\"fotografia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fotografia_id_responsavel_fkey\" on \"fotografia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fotografia_id_responsavel_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"fotografia\"\nADD CONSTRAINT \"fotografia_id_responsavel_fkey\"\nFOREIGN KEY (\"id_responsavel\")\nREFERENCES \"public\".\"responsavel\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fotografia_id_responsavel_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fotografia_id_responsavel_fkey",
+          "public",
+          "\"public\".\"fotografia\"",
+          "f",
+          "[\"id_responsavel\"]",
+          "\"public\".\"responsavel\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,329 @@
+[
+  {
+    "id": "dropIndex.fotografia.fotografia_id_crianca_idx_d4fe57d4",
+    "label": "Drop index \"fotografia_id_crianca_idx_d4fe57d4\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "fotografia_id_crianca_idx_d4fe57d4",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"fotografia_id_crianca_idx_d4fe57d4\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_crianca_idx_d4fe57d4\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"fotografia_id_crianca_idx_d4fe57d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"fotografia_id_crianca_idx_d4fe57d4\"",
+        "sql": "DROP INDEX \"public\".\"fotografia_id_crianca_idx_d4fe57d4\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"fotografia_id_crianca_idx_d4fe57d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_crianca_idx_d4fe57d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"fotografia_id_crianca_idx_d4fe57d4\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.escola",
+    "label": "Create table \"escola\"",
+    "summary": "Creates table \"escola\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "escola"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"escola\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"escola\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"escola\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"escola\"",
+        "sql": "CREATE TABLE \"public\".\"escola\" (\n  \"id\" uuid NOT NULL,\n  \"nome\" character varying(255) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"escola\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"escola\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"escola\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.fotografia.id_escola",
+    "label": "Add column id_escola to fotografia",
+    "summary": "Adds column id_escola to table fotografia",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "id_escola",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"id_escola\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "fotografia",
+          "id_escola"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"id_escola\" on \"fotografia\""
+        }
+      },
+      {
+        "description": "ensure table \"fotografia\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"fotografia\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "fotografia",
+            "column": "id_escola",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"id_escola\"",
+        "sql": "ALTER TABLE \"public\".\"fotografia\" ADD COLUMN \"id_escola\" uuid NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"id_escola\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "fotografia",
+          "id_escola"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"id_escola\" on \"fotografia\""
+        }
+      },
+      {
+        "description": "verify column \"id_escola\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "fotografia",
+          "id_escola",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"id_escola\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "fotografia",
+          "id_escola",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.fotografia.fotografia_id_crianca_key",
+    "label": "Add unique constraint on \"fotografia\" (id_crianca)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "fotografia_id_crianca_key",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"fotografia_id_crianca_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fotografia_id_crianca_key",
+          "public",
+          "\"public\".\"fotografia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"fotografia_id_crianca_key\" on \"fotografia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"fotografia_id_crianca_key\"",
+        "sql": "ALTER TABLE \"public\".\"fotografia\" ADD CONSTRAINT \"fotografia_id_crianca_key\" UNIQUE (\"id_crianca\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"fotografia_id_crianca_key\" exists on (id_crianca)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "fotografia_id_crianca_key",
+          "public",
+          "\"public\".\"fotografia\"",
+          "u",
+          "[\"id_crianca\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.fotografia.fotografia_id_escola_idx_5337f316",
+    "label": "Create index \"fotografia_id_escola_idx_5337f316\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "fotografia_id_escola_idx_5337f316",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"fotografia_id_escola_idx_5337f316\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_escola_idx_5337f316\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"fotografia_id_escola_idx_5337f316\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"fotografia_id_escola_idx_5337f316\"",
+        "sql": "CREATE INDEX \"fotografia_id_escola_idx_5337f316\" ON \"public\".\"fotografia\" (\"id_escola\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"fotografia_id_escola_idx_5337f316\" exists on \"fotografia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"fotografia_id_escola_idx_5337f316\"",
+          "i",
+          "I",
+          "\"public\".\"fotografia\"",
+          "btree",
+          "[\"id_escola\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.fotografia.fotografia_id_escola_fkey",
+    "label": "Add foreign key \"fotografia_id_escola_fkey\" on \"fotografia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fotografia_id_escola_fkey",
+        "table": "fotografia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fotografia_id_escola_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fotografia_id_escola_fkey",
+          "public",
+          "\"public\".\"fotografia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"fotografia_id_escola_fkey\" on \"fotografia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fotografia_id_escola_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"fotografia\"\nADD CONSTRAINT \"fotografia_id_escola_fkey\"\nFOREIGN KEY (\"id_escola\")\nREFERENCES \"public\".\"escola\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fotografia_id_escola_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "fotografia_id_escola_fkey",
+          "public",
+          "\"public\".\"fotografia\"",
+          "f",
+          "[\"id_escola\"]",
+          "\"public\".\"escola\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  }
+]

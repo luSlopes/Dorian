@@ -1,0 +1,65 @@
+// use prisma-8
+enum Kit {
+  @@type("pg/text@1")
+  KIT_1 = "1"
+  KIT_2 = "2"
+  KIT_3 = "3"
+}
+
+model User {
+  id    Uuid                                  @id @onCreate(uuid(7))
+  nome  String(storage: varchar, length: 255)
+  email String(storage: varchar, length: 255) @unique
+  senha String(storage: varchar, length: 255)
+
+  @@map("user")
+}
+
+model Responsavel {
+  id           Uuid                                  @id @onCreate(uuid(7))
+  nomeCompleto String(storage: varchar, length: 255) @map("nome_completo")
+  telefone     String(storage: varchar, length: 255)
+  criancas     Crianca[]
+  fotografias  Fotografia[]
+
+  @@map("responsavel")
+}
+
+model Crianca {
+  id            Uuid                                  @id @onCreate(uuid(7))
+  nome          String(storage: varchar, length: 255)
+  idResponsavel Uuid                                  @map("id_responsavel")
+  responsavel   Responsavel                           @relation(fields: [idResponsavel], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  escola        String(storage: varchar, length: 255)
+  turma         String(storage: varchar, length: 255)
+  ano           Int
+  fotografia    Fotografia?
+
+  @@index([idResponsavel])
+  @@map("crianca")
+}
+
+model Fotografia {
+  id            Uuid        @id @onCreate(uuid(7))
+  idCrianca     Uuid        @unique @map("id_crianca")
+  crianca       Crianca     @relation(fields: [idCrianca], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  idResponsavel Uuid        @map("id_responsavel")
+  responsavel   Responsavel @relation(fields: [idResponsavel], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  idEscola      Uuid        @map("id_escola")
+  escola        Escola      @relation(fields: [idEscola], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  kit           Kit
+  pago          Boolean     @default(false)
+  concluido     Boolean     @default(false)
+
+  @@index([idResponsavel])
+  @@index([idEscola])
+  @@map("fotografia")
+}
+
+model Escola {
+  id           Uuid         @id @onCreate(uuid(7))
+  nome         String(storage: varchar, length: 255)
+  fotografias  Fotografia[]
+
+  @@map("escola")
+}
