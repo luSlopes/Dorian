@@ -22,6 +22,16 @@ describe('Prisma data contract', () => {
     expect(tables.responsavel.primaryKey.columns).toEqual(['id']);
   });
 
+  test('declares User email as the unique login field', () => {
+    expect(models.User.storage.table).toBe('user');
+    expect(models.User.fields.email.type).toEqual({
+      codecId: 'sql/varchar@1',
+      kind: 'scalar',
+      typeParams: { length: 255 },
+    });
+    expect(tables.user.uniques).toEqual([{ columns: ['email'] }]);
+  });
+
   test('declares Crianca model, table, and Responsavel relation', () => {
     expect(models.Crianca.storage.table).toBe('crianca');
     expect(models.Crianca.fields.id.type.codecId).toBe('pg/uuid@1');

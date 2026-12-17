@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 
 export default function HomePage() {
   const router = useRouter();
-  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,7 +24,7 @@ export default function HomePage() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, senha }),
+        body: JSON.stringify({ email, senha }),
       });
 
       if (!response.ok) {
@@ -63,11 +63,12 @@ export default function HomePage() {
                 </div>
               )}
               <label className="field">
-                <span className="field-label">Nome de usuário</span>
+                <span className="field-label">Email</span>
                 <Input
-                  value={nome}
-                  onChange={(event) => setNome(event.target.value)}
-                  autoComplete="username"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
                   required
                 />
               </label>

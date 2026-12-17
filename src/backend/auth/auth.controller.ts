@@ -23,7 +23,7 @@ export const authController = {
     try {
       const body = parseBody(await parseJsonBody<unknown>(request), createUserSchema);
       const user = await userService.register(body);
-      return NextResponse.json({ id: user.id, nome: user.nome }, { status: 201 });
+      return NextResponse.json({ id: user.id, nome: user.nome, email: user.email }, { status: 201 });
     } catch (error) {
       return handleControllerError(error);
     }

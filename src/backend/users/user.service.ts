@@ -14,9 +14,9 @@ export class UserService {
   constructor(private readonly repository: UserRepository = userRepository) {}
 
   async register(data: CreateUserInput): Promise<User> {
-    const existingUser = await this.repository.findByNome(data.nome);
+    const existingUser = await this.repository.findByEmail(data.email);
     if (existingUser) {
-      throw new ConflictError('Já existe um usuário com esse nome.');
+      throw new ConflictError('Já existe um usuário com esse email.');
     }
 
     return await this.repository.create({
@@ -26,7 +26,7 @@ export class UserService {
   }
 
   async authenticate(data: LoginUserInput): Promise<User | null> {
-    const user = await this.repository.findByNome(data.nome);
+    const user = await this.repository.findByEmail(data.email);
     if (!user || !(await verifyPassword(data.senha, user.senha))) {
       return null;
     }

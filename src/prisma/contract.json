@@ -427,6 +427,16 @@
           },
           "User": {
             "fields": {
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 255
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -458,6 +468,9 @@
             "relations": {},
             "storage": {
               "fields": {
+                "email": {
+                  "column": "email"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -780,6 +793,14 @@
             },
             "user": {
               "columns": {
+                "email": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 255
+                  }
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -812,7 +833,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "nome"
+                    "email"
                   ]
                 }
               ]
@@ -833,7 +854,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "786c0cd19761cdda43b5e359aaa663cc0b5d5cbb5585d8ec9834d67461d5ddb0"
+    "storageHash": "ca433d41533fa0392bb7c207b3bba442b7ca9edbaffd36c8ca7f0ffc2ebaa8c9"
   },
   "execution": {
     "executionHash": "5212a3ab07636dc05fa2df9597ded57267da46302bddb9056500cb5284c92e08",

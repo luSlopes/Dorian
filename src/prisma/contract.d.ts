@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'786c0cd19761cdda43b5e359aaa663cc0b5d5cbb5585d8ec9834d67461d5ddb0'>;
+  StorageHashBase<'ca433d41533fa0392bb7c207b3bba442b7ca9edbaffd36c8ca7f0ffc2ebaa8c9'>;
 export type ExecutionHash =
   ExecutionHashBase<'5212a3ab07636dc05fa2df9597ded57267da46302bddb9056500cb5284c92e08'>;
 export type ProfileHash =
@@ -357,6 +357,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'criancas' | 'fotografias';
   };
   export type public_User = {
+    email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
     nome: FieldOutputTypes['public']['User']['nome'];
     senha: FieldOutputTypes['public']['User']['senha'];
@@ -618,6 +619,13 @@ type ContractBase = Omit<
             };
             readonly user: {
               columns: {
+                readonly email: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 255 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -640,7 +648,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['nome'] }];
+              uniques: readonly [{ readonly columns: readonly ['email'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -931,6 +939,14 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly email: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 255 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -957,6 +973,7 @@ type ContractBase = Omit<
               readonly table: 'user';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly nome: { readonly column: 'nome' };
                 readonly senha: { readonly column: 'senha' };

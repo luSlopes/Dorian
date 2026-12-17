@@ -6,6 +6,7 @@ const TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
 export interface AuthenticatedUser {
   id: string;
+  email: string;
   name: string;
 }
 
@@ -18,15 +19,15 @@ function getJwtSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-function toPublicUser(user: { id: string; nome: string }): PublicUser {
-  return { id: user.id, nome: user.nome };
+function toPublicUser(user: { id: string; nome: string; email: string }): PublicUser {
+  return { id: user.id, nome: user.nome, email: user.email };
 }
 
 export async function authenticateUser(data: LoginUserInput) {
   const user = await userService.authenticate(data);
   if (!user) return null;
 
-  const token = await new SignJWT({ id: user.id, name: user.nome })
+  const token = await new SignJWT({ id: user.id, email: user.email, name: user.nome })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setIssuedAt()
     .setExpirationTime(`${TOKEN_MAX_AGE_SECONDS}s`)
@@ -42,16 +43,12 @@ export async function verifyAuthToken(token: string): Promise<AuthenticatedUser 
     });
 
     if (typeof payload.id !== 'string') return null;
+    if (typeof payload.email !== 'string') return null;
 
-    const name =
-      typeof payload.name === 'string'
-        ? payload.name
-        : typeof payload.nome === 'string'
-          ? payload.nome
-          : null;
+    const name = typeof payload.name === 'string' ? payload.name : null;
 
     if (!name) return null;
-    return { id: payload.id, name };
+    return { id: payload.id, email: payload.email, name };
   } catch {
     return null;
   }

@@ -7,6 +7,7 @@ import { AppHeader } from './app-header';
 
 export interface SessionUser {
   id: string;
+  email: string;
   name: string;
 }
 
