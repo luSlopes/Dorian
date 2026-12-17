@@ -37,6 +37,7 @@
     "build": "bun --bun next build",
     "start": "bun --bun next start",
     "contract:emit": "prisma contract emit",
+    "db:seed": "bun src/prisma/seed.ts",
     "lint": "eslint && tsc --noEmit",
     "test": "bun test"
   }

@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.gitignore
+.env*
+coverage
+dist
+*.log
+Dockerfile
+docker-compose*.yml
